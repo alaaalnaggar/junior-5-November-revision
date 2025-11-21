@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mr. Alaa El-Naggar | Interactive English Quiz</title>
+<style>
+  :root{
+    --bg-gradient: linear-gradient(135deg,#7aa5ff 0%, #90f7ec 40%, #ffd86f 100%);
+    --card-bg: #ffffff;
+    --accent: #2b6aff;
+    --accent-2:#00c2a8;
+    --danger:#ff3b3b;
+    --success:#17c964;
+    --muted:#667085;
+    --gold:#d4af37;
+    --dark:#0a1b40;
+    --shadow: 0 12px 30px rgba(0,0,0,0.12);
+    --radius: 18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    color:#0f172a;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+  }
+  /* Splash (Pre-exam) */
+  #splash{
+    position: fixed;
+    inset:0;
+    background:#07245a;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+    flex-direction:column;
+    text-align:center;
+    padding:24px;
+  }
+  #splash h1{font-size:32px;margin:8px 0}
+  #splash h2{font-size:22px;margin:8px 0; color:#79d4ff}
+  #splash p{margin:6px 0; color:#cfe7ff}
+  #splash .count{
+    margin-top:18px;
+    font-size:54px;
+    font-weight:700;
+    letter-spacing:2px;
+    color:#ffd86f;
+    border:2px dashed #ffd86f;
+    padding:6px 18px;
+    border-radius:16px;
+  }
+
+  /* Page container */
+  .container{
+    max-width:1100px;
+    margin:0 auto;
+    padding:24px;
+  }
+
+  /* Header */
+  .header{
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px);
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-top: 16px;
+    position:relative;
+    overflow:hidden;
+  }
+  .header:before{
+    content:"";
+    position:absolute;
+    inset:-40px -60px auto auto;
+    width:180px;height:180px;
+    background: radial-gradient(closest-side, #ffd86f, transparent);
+    opacity:0.35;
+    border-radius:50%;
+    transform:rotate(25deg);
+  }
+  .title{
+    font-size:30px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .title .finger{
+    font-size:28px;
+    color:#ff7b00;
+  }
+  .subtitle{
+    margin-top:6px;
+    color:#334155;
+    font-size:18px;
+    font-weight:600;
+  }
+
+  /* Name bar + timer */
+  .topbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    align-items:center;
+    margin-top:16px;
+  }
+  .name-input{
+    flex:1;
+    position:relative;
+  }
+  .name-input input{
+    width:100%;
+    padding:14px 16px;
+    border-radius:16px;
+    border:2px solid #e2e8f0;
+    outline:none;
+    font-size:16px;
+    transition:.25s;
+    background:#fff;
+  }
+  .name-input input:focus{
+    border-color: var(--accent);
+    box-shadow: 0 0 0 6px rgba(43,106,255,0.12);
+  }
+  .timer{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background: #0b2a73;
+    color:#fff;
+    padding:12px 16px;
+    border-radius:16px;
+    box-shadow: var(--shadow);
+    min-width:220px;
+  }
+  .timer .dot{
+    width:12px;height:12px;
+    border-radius:50%;
+    background:#25d366;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{transform:scale(1);opacity:1}
+    50%{transform:scale(1.4);opacity:.6}
+    100%{transform:scale(1);opacity:1}
+  }
+  .timer strong{font-size:18px}
+
+  /* Model sections */
+  .model{
+    margin-top:20px;
+  }
+  .model h2{
+    font-size:24px;
+    margin:0 0 12px 0;
+    color:#0b2a73;
+    background: rgba(255,255,255,0.6);
+    padding:10px 14px;
+    border-radius:14px;
+    display:inline-block;
+    box-shadow: var(--shadow);
+  }
+
+  /* Question card */
+  .card{
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding:18px;
+    margin:14px 0;
+    transition:.25s transform, .25s box-shadow;
+    border:1px solid rgba(0,0,0,0.05);
+  }
+  .card:hover{ transform: translateY(-2px); box-shadow: 0 16px 40px rgba(0,0,0,0.16); }
+  .card h3{
+    margin:4px 0 12px 0;
+    font-size:18px;
+    color:#0f172a;
+  }
+  .badge{
+    display:inline-block;
+    background: linear-gradient(90deg, #2b6aff, #00c2a8);
+    color:#fff;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:12px;
+    margin-bottom:8px;
+    box-shadow: var(--shadow);
+  }
+  .options{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap:10px;
+    margin-top:10px;
+  }
+  .option{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    padding:10px 12px;
+    border-radius:12px;
+    transition:.2s;
+  }
+  .option:hover{background:#eef6ff; border-color:#bfdbfe;}
+  .option input{transform: scale(1.2);}
+  .fill-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:10px;
+  }
+  .fill-group input, .fill-group select, .fill-textarea{
+    padding:10px 12px;
+    border-radius:12px;
+    border:1.5px solid #e2e8f0;
+    outline:none;
+    font-size:15px;
+    background:#fdfdfd;
+    transition:.2s;
+  }
+  .fill-group input:focus, .fill-group select:focus, .fill-textarea:focus{
+    border-color: var(--accent);
+    box-shadow: 0 0 0 6px rgba(43,106,255,0.12);
+  }
+  .fill-textarea{
+    width:100%;
+    min-height:80px;
+    resize:vertical;
+    margin-top:8px;
+  }
+  .helper{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:6px;
+  }
+
+  /* Finish bar */
+  .finish-bar{
+    display:flex;
+    justify-content:center;
+    margin:24px 0 60px;
+  }
+  .btn{
+    background: linear-gradient(90deg, #2b6aff, #00c2a8);
+    color:#fff;
+    padding:14px 20px;
+    border:none;
+    border-radius:16px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow: var(--shadow);
+    transition:.2s transform, .2s box-shadow, .2s filter;
+  }
+  .btn:hover{ transform: translateY(-1px); filter: brightness(1.05); }
+  .btn:active{ transform: translateY(0); filter: brightness(.98); }
+
+  /* Result overlay splash */
+  #finishSplash{
+    position: fixed;
+    inset:0;
+    background:#000;
+    color:#ff3b3b;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+    flex-direction:column;
+    text-align:center;
+    padding:24px;
+  }
+  #finishSplash .msg{
+    font-size:28px;
+    font-weight:800;
+    border:4px solid #17c964;
+    padding:12px 18px;
+    border-radius:14px;
+    margin-top:18px;
+  }
+  .gold-oval{
+    width:280px;height:280px;
+    border-radius:50%;
+    border:8px solid var(--gold);
+    overflow:hidden;
+    box-shadow: 0 0 24px rgba(212,175,55,0.6);
+    background:#111;
+  }
+  .gold-oval img{width:100%;height:100%;object-fit:cover}
+
+  /* Results pages */
+  #results{
+    display:none;
+    padding-bottom:40px;
+  }
+  .results-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:16px;
+  }
+  .result-tab{
+    background:#0b2a73;
+    color:#fff;
+    border:none;
+    padding:10px 14px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:.2s;
+    box-shadow: var(--shadow);
+  }
+  .result-tab:hover{filter:brightness(1.05)}
+  .result-panel{
+    display:none;
+    margin-top:18px;
+  }
+  .score-card{
+    background:#fff;
+    border-radius:18px;
+    padding:16px;
+    box-shadow: var(--shadow);
+    border:1px solid #e2e8f0;
+  }
+  .score-line{
+    font-size:18px;
+    margin-bottom:8px;
+  }
+  .feedback{
+    font-size:18px;
+    font-weight:800;
+    margin-top:8px;
+  }
+  .key-card{
+    background:#fff;
+    border-left:6px solid #2b6aff;
+    border-radius:12px;
+    padding:12px 14px;
+    margin-top:12px;
+    box-shadow: var(--shadow);
+  }
+  .answer-line{
+    margin:6px 0;
+    font-size:14px;
+  }
+  .correct{ background: #ebfff4; border-color:#17c964; }
+  .wrong{ background: #ffecec; border-color:#ff3b3b; }
+  .whatsapp{
+    margin-top:16px;
+    display:inline-block;
+    background:#25d366;
+    color:#041e0a;
+    font-weight:800;
+    border:none;
+    padding:12px 16px;
+    border-radius:14px;
+    cursor:pointer;
+    box-shadow: var(--shadow);
+    transition:.2s;
+  }
+  .whatsapp:hover{filter:brightness(1.05)}
+
+  /* Footer frame */
+  footer{
+    margin:30px 0 50px;
+    text-align:center;
+  }
+  .footer-frame{
+    border:3px solid #0b2a73;
+    color:#0b2a73;
+    padding:12px 16px;
+    border-radius:18px;
+    background: rgba(255,255,255,0.75);
+    display:inline-block;
+    font-weight:800;
+    box-shadow: var(--shadow);
+  }
+
+  /* Highlight after correction */
+  .option.correct-choice{ outline:2px solid #17c964; background:#ebfff4; }
+  .option.wrong-choice{ outline:2px solid #ff3b3b; background:#ffecec; }
+
+  /* Responsive tweaks */
+  @media (max-width:600px){
+    .timer{width:100%}
+    .options{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- Pre-exam splash -->
+<section id="splash" aria-hidden="true">
+  <h1>Mr. Alaa Al-Naggar</h1>
+  <h2>Interactive Exams</h2>
+  <p>01500073600</p>
+  <p>ذاكر - راجع - واعرف درجتك الكترونيا</p>
+  <div class="count" id="preCount">3</div>
+</section>
+
+<div class="container" id="app" style="display:none">
+
+  <header class="header">
+    <div class="title"><span class="finger">👉</span> Mr. Alaa El-Naggar مستر علاء النجار</div>
+    <div class="subtitle">Interactive English Quiz</div>
+
+    <div class="topbar">
+      <div class="name-input">
+        <input id="studentName" type="text" placeholder="Type your name (required to start)" required />
+      </div>
+      <div class="timer" id="timerBox" title="90 minutes">
+        <div class="dot"></div>
+        <div>
+          <div><strong>Time Left:</strong></div>
+          <div id="timeLeft">90:00</div>
+          <div class="helper">Timer starts when you answer the first question</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MODELS -->
+  <main id="quiz">
+
+    <!-- Model 1 -->
+    <section class="model" id="model-1">
+      <h2>Grade 5 November 2025 test model 1</h2>
+
+      <!-- MCQ 1.1 -->
+      <div class="card" data-type="mcq" data-model="1" data-qid="1.1">
+        <span class="badge">Choose the correct answer</span>
+        <h3>The Nile's water during droughts in Ancient Egypt became</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m1q1" value="high"> a) high</label>
+          <label class="option"><input type="radio" name="m1q1" value="low"> b) low</label>
+          <label class="option"><input type="radio" name="m1q1" value="muddy"> c) muddy</label>
+          <label class="option"><input type="radio" name="m1q1" value="salty"> d) salty</label>
+        </div>
+      </div>
+
+      <!-- MCQ 1.2 -->
+      <div class="card" data-type="mcq" data-model="1" data-qid="1.2">
+        <span class="badge">Choose the correct answer</span>
+        <h3>_____ is a severe wind that carries sand and dust through the air, making it hard to breathe.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m1q2" value="Thunderstorm"> a) Thunderstorm</label>
+          <label class="option"><input type="radio" name="m1q2" value="Flood"> b) Flood</label>
+          <label class="option"><input type="radio" name="m1q2" value="Sandstorm"> c) Sandstorm</label>
+          <label class="option"><input type="radio" name="m1q2" value="Heatwave"> d) Heatwave</label>
+        </div>
+      </div>
+
+      <!-- MCQ 1.3 -->
+      <div class="card" data-type="mcq" data-model="1" data-qid="1.3">
+        <span class="badge">Choose the correct answer</span>
+        <h3>The tallest building in Africa, the _____ will be a landmark in the New Administrative Capital.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m1q3" value="Icon Tower"> a) Icon Tower</label>
+          <label class="option"><input type="radio" name="m1q3" value="Eiffel Tower"> b) Eiffel Tower</label>
+          <label class="option"><input type="radio" name="m1q3" value="Clock Tower"> c) Clock Tower</label>
+          <label class="option"><input type="radio" name="m1q3" value="Leaning Tower"> d) Leaning Tower</label>
+        </div>
+      </div>
+
+      <!-- MCQ 1.4 -->
+      <div class="card" data-type="mcq" data-model="1" data-qid="1.4">
+        <span class="badge">Choose the correct answer</span>
+        <h3>The kids had fun on the water rides at the _____.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m1q4" value="restaurant"> a) restaurant</label>
+          <label class="option"><input type="radio" name="m1q4" value="coffee shop"> b) coffee shop</label>
+          <label class="option"><input type="radio" name="m1q4" value="theme park"> c) theme park</label>
+          <label class="option"><input type="radio" name="m1q4" value="bakery"> d) bakery</label>
+        </div>
+      </div>
+
+      <!-- Complete 1.5 -->
+      <div class="card" data-type="fill" data-model="1" data-qid="1.5">
+        <span class="badge">Complete the sentence</span>
+        <h3>We (was) ________ happy last week.</h3>
+        <div class="fill-group">
+          <input type="text" placeholder="Your answer" id="m1q5"/>
+        </div>
+        <div class="helper">Answers are correct if they include at least 50% of guided keywords. No need for punctuation or uppercase.</div>
+      </div>
+
+      <!-- Complete 1.6 -->
+      <div class="card" data-type="fill" data-model="1" data-qid="1.6">
+        <span class="badge">Complete the sentence</span>
+        <h3>The restaurant closes (on) ________ 10 p.m.</h3>
+        <div class="fill-group">
+          <input type="text" placeholder="Your answer" id="m1q6"/>
+        </div>
+        <div class="helper">Answers are correct if they include at least 50% of guided keywords. No need for punctuation or uppercase.</div>
+      </div>
+
+      <!-- Punctuate 1.7 -->
+      <div class="card" data-type="fill" data-model="1" data-qid="1.7">
+        <span class="badge">Punctuate the following</span>
+        <h3>the Nile River flooded every year it brought rich soil</h3>
+        <textarea class="fill-textarea" id="m1q7" placeholder="Write your punctuated sentence(s) here"></textarea>
+        <div class="helper">No need for punctuation rules or uppercase to be counted; matching key words suffices.</div>
+      </div>
+    </section>
+
+    <!-- Model 2 -->
+    <section class="model" id="model-2">
+      <h2>Grade 5 November 2025 test model 2</h2>
+
+      <div class="card" data-type="mcq" data-model="2" data-qid="2.1">
+        <span class="badge">Choose the correct answer</span>
+        <h3>He trains three times a week at the fitness _____.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m2q1" value="theme park"> a) theme park</label>
+          <label class="option"><input type="radio" name="m2q1" value="coffee shop"> b) coffee shop</label>
+          <label class="option"><input type="radio" name="m2q1" value="club"> c) club</label>
+          <label class="option"><input type="radio" name="m2q1" value="bakery"> d) bakery</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="2" data-qid="2.2">
+        <span class="badge">Choose the correct answer</span>
+        <h3>The _____ protected the Ancient Egyptians from sandstorms.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m2q2" value="mud bricks"> a) mud bricks</label>
+          <label class="option"><input type="radio" name="m2q2" value="wood"> b) wood</label>
+          <label class="option"><input type="radio" name="m2q2" value="pyramids"> c) pyramids</label>
+          <label class="option"><input type="radio" name="m2q2" value="metal"> d) metal</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="2" data-qid="2.3">
+        <span class="badge">Choose the correct answer</span>
+        <h3>The New Administrative Capital will help _____ crowding in Cairo by moving many services outside the city.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m2q3" value="reduce"> a) reduce</label>
+          <label class="option"><input type="radio" name="m2q3" value="increase"> b) increase</label>
+          <label class="option"><input type="radio" name="m2q3" value="cause"> c) cause</label>
+          <label class="option"><input type="radio" name="m2q3" value="block"> d) block</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="2" data-qid="2.4">
+        <span class="badge">Choose the correct answer</span>
+        <h3>_____ is a large amount of water covering dry land.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m2q4" value="Drought"> a) Drought</label>
+          <label class="option"><input type="radio" name="m2q4" value="Flood"> b) Flood</label>
+          <label class="option"><input type="radio" name="m2q4" value="Wildfire"> c) Wildfire</label>
+          <label class="option"><input type="radio" name="m2q4" value="Sandstorm"> d) Sandstorm</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="2" data-qid="2.5">
+        <span class="badge">Complete the sentence</span>
+        <h3>My sister's birthday is (in) ________ May 17th.</h3>
+        <div class="fill-group"><input type="text" id="m2q5" placeholder="Your answer"></div>
+        <div class="helper">Answers are correct if they include at least 50% of guided keywords.</div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="2" data-qid="2.6">
+        <span class="badge">Complete the sentence</span>
+        <h3>She (doesn't) ________ help her mom yesterday.</h3>
+        <div class="fill-group"><input type="text" id="m2q6" placeholder="Your answer"></div>
+        <div class="helper">Answers are correct if they include at least 50% of guided keywords.</div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="2" data-qid="2.7">
+        <span class="badge">Punctuate the following</span>
+        <h3>ancient egyptians faced floods, droughts and sandstorms.</h3>
+        <textarea class="fill-textarea" id="m2q7" placeholder="Write your punctuated sentence(s) here"></textarea>
+        <div class="helper">No need for punctuation rules or uppercase to be counted; matching key words suffices.</div>
+      </div>
+    </section>
+
+    <!-- Model 3 -->
+    <section class="model" id="model-3">
+      <h2>Grade 5 November 2025 test model 3</h2>
+
+      <div class="card" data-type="mcq" data-model="3" data-qid="3.1">
+        <span class="badge">Choose the correct answer</span>
+        <h3>You can go to the _____ to buy groceries.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m3q1" value="supermarket"> a) supermarket</label>
+          <label class="option"><input type="radio" name="m3q1" value="theme park"> b) theme park</label>
+          <label class="option"><input type="radio" name="m3q1" value="club"> c) club</label>
+          <label class="option"><input type="radio" name="m3q1" value="bakery"> d) bakery</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="3" data-qid="3.2">
+        <span class="badge">Choose the correct answer</span>
+        <h3>In a thunderstorm, children might be afraid of _____.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m3q2" value="the wind"> a) the wind</label>
+          <label class="option"><input type="radio" name="m3q2" value="the lightning"> b) the lightning</label>
+          <label class="option"><input type="radio" name="m3q2" value="the heat"> c) the heat</label>
+          <label class="option"><input type="radio" name="m3q2" value="the sand"> d) the sand</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="3" data-qid="3.3">
+        <span class="badge">Choose the correct answer</span>
+        <h3>A ________ burns through forests and homes.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m3q3" value="flood"> a) flood</label>
+          <label class="option"><input type="radio" name="m3q3" value="drought"> b) drought</label>
+          <label class="option"><input type="radio" name="m3q3" value="wildfire"> c) wildfire</label>
+          <label class="option"><input type="radio" name="m3q3" value="sandstorm"> d) sandstorm</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="3" data-qid="3.4">
+        <span class="badge">Choose the correct answer</span>
+        <h3>The city is designed as a _____ place with advanced technology and modern systems.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m3q4" value="very smart"> a) very smart</label>
+          <label class="option"><input type="radio" name="m3q4" value="very old"> b) very old</label>
+          <label class="option"><input type="radio" name="m3q4" value="poorly planned"> c) poorly planned</label>
+          <label class="option"><input type="radio" name="m3q4" value="unsafe"> d) unsafe</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="3" data-qid="3.5">
+        <span class="badge">Complete the sentence</span>
+        <h3>Salma was born (at) ________ 2012.</h3>
+        <div class="fill-group"><input type="text" id="m3q5" placeholder="Your answer"></div>
+        <div class="helper">Answers are correct if they include at least 50% of guided keywords.</div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="3" data-qid="3.6">
+        <span class="badge">Complete the sentence</span>
+        <h3>We (doesn't) ________ have modern machines in Ancient Egypt.</h3>
+        <div class="fill-group"><input type="text" id="m3q6" placeholder="Your answer"></div>
+        <div class="helper">Answers are correct if they include at least 50% of guided keywords.</div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="3" data-qid="3.7">
+        <span class="badge">Punctuate the following</span>
+        <h3>is it safe to go outside during a sandstorm</h3>
+        <textarea class="fill-textarea" id="m3q7" placeholder="Write your punctuated sentence(s) here"></textarea>
+        <div class="helper">No need for punctuation rules or uppercase to be counted; matching key words suffices.</div>
+      </div>
+    </section>
+
+    <!-- Model 4 -->
+    <section class="model" id="model-4">
+      <h2>Grade 5 November 2025 test model 4</h2>
+
+      <div class="card" data-type="mcq" data-model="4" data-qid="4.1">
+        <span class="badge">Choose the correct answer</span>
+        <h3>You can buy fresh bread and cakes from the _____.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m4q1" value="restaurant"> a) restaurant</label>
+          <label class="option"><input type="radio" name="m4q1" value="coffee shop"> b) coffee shop</label>
+          <label class="option"><input type="radio" name="m4q1" value="theme park"> c) theme park</label>
+          <label class="option"><input type="radio" name="m4q1" value="bakery"> d) bakery</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="4" data-qid="4.2">
+        <span class="badge">Choose the correct answer</span>
+        <h3>A _____ is an area of water, usually smaller than a lake.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m4q2" value="river"> a) river</label>
+          <label class="option"><input type="radio" name="m4q2" value="pond"> b) pond</label>
+          <label class="option"><input type="radio" name="m4q2" value="well"> c) well</label>
+          <label class="option"><input type="radio" name="m4q2" value="stream"> d) stream</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="4" data-qid="4.3">
+        <span class="badge">Choose the correct answer</span>
+        <h3>The new city's bridges are built with strong _____.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m4q3" value="steel"> a) steel</label>
+          <label class="option"><input type="radio" name="m4q3" value="plastic"> b) plastic</label>
+          <label class="option"><input type="radio" name="m4q3" value="clay"> c) clay</label>
+          <label class="option"><input type="radio" name="m4q3" value="wood"> d) wood</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="4" data-qid="4.4">
+        <span class="badge">Choose the correct answer</span>
+        <h3>A long time without rain is called a _____.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m4q4" value="thunderstorm"> a) thunderstorm</label>
+          <label class="option"><input type="radio" name="m4q4" value="flood"> b) flood</label>
+          <label class="option"><input type="radio" name="m4q4" value="wildfire"> c) wildfire</label>
+          <label class="option"><input type="radio" name="m4q4" value="drought"> d) drought</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="4" data-qid="4.5">
+        <span class="badge">Complete the sentence</span>
+        <h3>We go to the club (in) ________ Fridays.</h3>
+        <div class="fill-group"><input type="text" id="m4q5" placeholder="Your answer"></div>
+        <div class="helper">Answers are correct if they include at least 50% of guided keywords.</div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="4" data-qid="4.6">
+        <span class="badge">Complete the sentence</span>
+        <h3>The Ancient Egyptians (build) ________ canals to control the water.</h3>
+        <div class="fill-group"><input type="text" id="m4q6" placeholder="Your answer"></div>
+        <div class="helper">Answers are correct if they include at least 50% of guided keywords.</div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="4" data-qid="4.7">
+        <span class="badge">Punctuate the following</span>
+        <h3>wildfires spread quickly in dry forests</h3>
+        <textarea class="fill-textarea" id="m4q7" placeholder="Write your punctuated sentence(s) here"></textarea>
+        <div class="helper">No need for punctuation rules or uppercase to be counted; matching key words suffices.</div>
+      </div>
+    </section>
+
+    <!-- Model 5 -->
+    <section class="model" id="model-5">
+      <h2>Grade 5 November 2025 test model 5</h2>
+
+      <div class="card" data-type="mcq" data-model="5" data-qid="5.1">
+        <span class="badge">Choose the correct answer</span>
+        <h3>A _____ is a deep hole dug in the ground to find water.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m5q1" value="pond"> a) pond</label>
+          <label class="option"><input type="radio" name="m5q1" value="well"> b) well</label>
+          <label class="option"><input type="radio" name="m5q1" value="lake"> c) lake</label>
+          <label class="option"><input type="radio" name="m5q1" value="tap"> d) tap</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="5" data-qid="5.2">
+        <span class="badge">Choose the correct answer</span>
+        <h3>Our family had dinner together at a nice Italian _____.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m5q2" value="restaurant"> a) restaurant</label>
+          <label class="option"><input type="radio" name="m5q2" value="supermarket"> b) supermarket</label>
+          <label class="option"><input type="radio" name="m5q2" value="coffee shop"> c) coffee shop</label>
+          <label class="option"><input type="radio" name="m5q2" value="bakery"> d) bakery</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="5" data-qid="5.3">
+        <span class="badge">Choose the correct answer</span>
+        <h3>The Ancient Egyptians built _____ to control the Nile's water.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m5q3" value="pyramids"> a) pyramids</label>
+          <label class="option"><input type="radio" name="m5q3" value="temples"> b) temples</label>
+          <label class="option"><input type="radio" name="m5q3" value="canals and basins"> c) canals and basins</label>
+          <label class="option"><input type="radio" name="m5q3" value="large boats"> d) large boats</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="mcq" data-model="5" data-qid="5.4">
+        <span class="badge">Choose the correct answer</span>
+        <h3>The theme park has many _____.</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="m5q4" value="supermarkets"> a) supermarkets</label>
+          <label class="option"><input type="radio" name="m5q4" value="rides"> b) rides</label>
+          <label class="option"><input type="radio" name="m5q4" value="clubs"> c) clubs</label>
+          <label class="option"><input type="radio" name="m5q4" value="restaurants"> d) restaurants</label>
+        </div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="5" data-qid="5.5">
+        <span class="badge">Complete the sentence</span>
+        <h3>My dad watches TV (on) ________ night.</h3>
+        <div class="fill-group"><input type="text" id="m5q5" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="5" data-qid="5.6">
+        <span class="badge">Complete the sentence</span>
+        <h3>What (do) ________ you do during the heatwave?</h3>
+        <div class="fill-group"><input type="text" id="m5q6" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="5" data-qid="5.7">
+        <span class="badge">Punctuate the following</span>
+        <h3>a drought means there is no rain for a long time</h3>
+        <textarea class="fill-textarea" id="m5q7" placeholder="Write your punctuated sentence(s) here"></textarea>
+      </div>
+    </section>
+
+    <!-- Model 6 -->
+    <section class="model" id="model-6">
+      <h2>Grade 5 November 2025 test model 6</h2>
+
+      <div class="card" data-type="fill" data-model="6" data-qid="6.1">
+        <span class="badge">Read and complete the text with words in the box</span>
+        <h3>square - restaurant - community - have fun - supermarket</h3>
+        <p><strong>Text:</strong> The city is a large <input type="text" id="m6b1" placeholder="blank 1"> with many places to visit. People shop at the local <input type="text" id="m6b2" placeholder="blank 2">. The main <input type="text" id="m6b3" placeholder="blank 3"> is always busy. You can eat at a <input type="text" id="m6b4" placeholder="blank 4"> or simply <input type="text" id="m6b5" placeholder="blank 5"> with friends.</p>
+        <div class="helper">Use words exactly from the box; case and punctuation won't matter.</div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="6" data-qid="6.2">
+        <span class="badge">Complete the sentence</span>
+        <h3>I travel to Aswan (on) ________ February.</h3>
+        <div class="fill-group"><input type="text" id="m6q2" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="6" data-qid="6.3">
+        <span class="badge">Complete the sentence</span>
+        <h3>(Was) ________ you see the sandstorm yesterday?</h3>
+        <div class="fill-group"><input type="text" id="m6q3" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="6" data-qid="6.4">
+        <span class="badge">Punctuate the following</span>
+        <h3>the streets flooded after the heavy rain</h3>
+        <textarea class="fill-textarea" id="m6q4" placeholder="Write your punctuated sentence(s) here"></textarea>
+      </div>
+    </section>
+
+    <!-- Model 7 -->
+    <section class="model" id="model-7">
+      <h2>Grade 5 November 2025 test model 7</h2>
+
+      <div class="card" data-type="fill" data-model="7" data-qid="7.1">
+        <span class="badge">Read and complete the text with words in the box</span>
+        <h3>animals - meeting - field - cottages - square</h3>
+        <p><strong>Text:</strong> Life in a village is peaceful and simple. People live in cozy <input type="text" id="m7b1" placeholder="blank 1"> surrounded by green <input type="text" id="m7b2" placeholder="blank 2"> and fresh air. There is a market in the main <input type="text" id="m7b3" placeholder="blank 3"> where people buy and sell. Farmers keep their <input type="text" id="m7b4" placeholder="blank 4"> in barns. In the village people gathered for a friendly <input type="text" id="m7b5" placeholder="blank 5">.</p>
+        <div class="helper">Use words exactly from the box; case and punctuation won't matter.</div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="7" data-qid="7.2">
+        <span class="badge">Complete the sentence</span>
+        <h3>My family moved to this city (on) ________ 2010.</h3>
+        <div class="fill-group"><input type="text" id="m7q2" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="7" data-qid="7.3">
+        <span class="badge">Complete the sentence</span>
+        <h3>Yesterday, I (go) ________ to the park with my friends.</h3>
+        <div class="fill-group"><input type="text" id="m7q3" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="7" data-qid="7.4">
+        <span class="badge">Punctuate the following</span>
+        <h3>a thunderstorm can be very loud and scary</h3>
+        <textarea class="fill-textarea" id="m7q4" placeholder="Write your punctuated sentence(s) here"></textarea>
+      </div>
+    </section>
+
+    <!-- Model 8 -->
+    <section class="model" id="model-8">
+      <h2>Grade 5 November 2025 test model 8</h2>
+
+      <div class="card" data-type="fill" data-model="8" data-qid="8.1">
+        <span class="badge">Read and complete the text with words in the box</span>
+        <h3>floodwater - sandstorm - canals - bricks - irrigation</h3>
+        <p><strong>Text:</strong> Ancient Egyptians were clever at dealing with nature's changes. They built <input type="text" id="m8b1" placeholder="blank 1"> to manage the Nile's <input type="text" id="m8b2" placeholder="blank 2">. When a drought made the river's water low, they used canals for <input type="text" id="m8b3" placeholder="blank 3">. They also knew how to protect themselves from the strong winds and sand of a <input type="text" id="m8b4" placeholder="blank 4"> by building homes with thick mud <input type="text" id="m8b5" placeholder="blank 5">.</p>
+        <div class="helper">Use words exactly from the box; case and punctuation won't matter.</div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="8" data-qid="8.2">
+        <span class="badge">Complete the sentence</span>
+        <h3>She (didn't ate) ________ her dinner last night.</h3>
+        <div class="fill-group"><input type="text" id="m8q2" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="8" data-qid="8.3">
+        <span class="badge">Complete the sentence</span>
+        <h3>We will travel (at) ________ the 15th of August.</h3>
+        <div class="fill-group"><input type="text" id="m8q3" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="8" data-qid="8.4">
+        <span class="badge">Punctuate the following</span>
+        <h3>farmers keep animals in the barns</h3>
+        <textarea class="fill-textarea" id="m8q4" placeholder="Write your punctuated sentence(s) here"></textarea>
+      </div>
+    </section>
+
+    <!-- Model 9 -->
+    <section class="model" id="model-9">
+      <h2>Grade 5 November 2025 test model 9</h2>
+
+      <div class="card" data-type="fill" data-model="9" data-qid="9.1">
+        <span class="badge">Read and complete the text with words in the box</span>
+        <h3>safe - well - live - home</h3>
+        <p><strong>Text:</strong> Once, there were two frogs who couldn't live in a pond any longer. So, they decided to look for a new <input type="text" id="m9b1" placeholder="blank 1">. After a long time, they saw a <input type="text" id="m9b2" placeholder="blank 2">. One of the frogs said, "This well looks like a great place for us to <input type="text" id="m9b3" placeholder="blank 3">!" So, they searched for a better home. But the other frog thought it wasn't <input type="text" id="m9b4" placeholder="blank 4">.</p>
+        <div class="helper">Use words exactly from the box; case and punctuation won't matter.</div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="9" data-qid="9.2">
+        <span class="badge">Complete the sentence</span>
+        <h3>She was born (on) ________ March.</h3>
+        <div class="fill-group"><input type="text" id="m9q2" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="9" data-qid="9.3">
+        <span class="badge">Complete the sentence</span>
+        <h3>They (was) ________ at home when the flood happened.</h3>
+        <div class="fill-group"><input type="text" id="m9q3" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="9" data-qid="9.4">
+        <span class="badge">Punctuate the following</span>
+        <h3>can you help me with this project</h3>
+        <textarea class="fill-textarea" id="m9q4" placeholder="Write your punctuated sentence(s) here"></textarea>
+      </div>
+    </section>
+
+    <!-- Model 10 -->
+    <section class="model" id="model-10">
+      <h2>Grade 5 November 2025 test model 10</h2>
+
+      <div class="card" data-type="fill" data-model="10" data-qid="10.1">
+        <span class="badge">Read and complete the text with words in the box</span>
+        <h3>flood - thunderstorm - wildfire - scary - safely</h3>
+        <p><strong>Text:</strong> Last week, a terrible <input type="text" id="m10b1" placeholder="blank 1"> hit our town, with loud lightning and heavy rain. The streets quickly filled with water, causing a <input type="text" id="m10b2" placeholder="blank 2">. We also heard about a spreading <input type="text" id="m10b3" placeholder="blank 3"> in a forest far away, which was very <input type="text" id="m10b4" placeholder="blank 4">. It's important to know about these extreme weather events to stay indoors <input type="text" id="m10b5" placeholder="blank 5">.</p>
+        <div class="helper">Use words exactly from the box; case and punctuation won't matter.</div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="10" data-qid="10.2">
+        <span class="badge">Complete the sentence</span>
+        <h3>They (didn't wanted) ________ to live in the well.</h3>
+        <div class="fill-group"><input type="text" id="m10q2" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="10" data-qid="10.3">
+        <span class="badge">Complete the sentence</span>
+        <h3>The meeting will start (on) ________ 9 o'clock.</h3>
+        <div class="fill-group"><input type="text" id="m10q3" placeholder="Your answer"></div>
+      </div>
+
+      <div class="card" data-type="fill" data-model="10" data-qid="10.4">
+        <span class="badge">Punctuate the following</span>
+        <h3>i will visit my grandmother on Sunday</h3>
+        <textarea class="fill-textarea" id="m10q4" placeholder="Write your punctuated sentence(s) here"></textarea>
+      </div>
+    </section>
+
+    <div class="finish-bar">
+      <button class="btn" id="finishBtn">Finish</button>
+    </div>
+  </main>
+
+  <!-- Finish splash (5 seconds) -->
+  <section id="finishSplash" aria-hidden="true">
+    <div class="gold-oval">
+      <img src="https://i.pinimg.com/1200x/10/f8/3b/10f83b5db58414009fa4ed817bd3d99d.jpg" alt="Celebration"/>
+    </div>
+    <div class="msg">congratulations you have finished the task هذه هى نتائجك</div>
+  </section>
+
+  <!-- Results -->
+  <section id="results">
+    <div class="results-header" id="resultTabs"></div>
+    <div id="resultPanels"></div>
+  </section>
+
+  <footer>
+    <div class="footer-frame">صمم بواسطة مستر علاء النجار 01500073600</div>
+  </footer>
+</div>
+
+<script>
+/* Utility helpers */
+const norm = s => (s||"").toString().toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+const includesAny = (s, keys)=> keys.some(k=> norm(s).includes(norm(k)));
+const keywordScore = (s, keys)=>{
+  const text = norm(s);
+  let hit = 0;
+  keys.forEach(k=> { if(text.includes(norm(k))) hit++; });
+  return {hit, total: keys.length, pass: (hit >= Math.ceil(keys.length/2))};
+};
+const encode = (s)=> encodeURIComponent(s);
+
+/* Answer keys */
+const keys = {
+  // MCQs: model: { qid: correctValue }
+  mcq: {
+    1: {"1.1":"low","1.2":"Sandstorm","1.3":"Icon Tower","1.4":"theme park"},
+    2: {"2.1":"club","2.2":"mud bricks","2.3":"reduce","2.4":"Flood"},
+    3: {"3.1":"supermarket","3.2":"the lightning","3.3":"wildfire","3.4":"very smart"},
+    4: {"4.1":"bakery","4.2":"pond","4.3":"steel","4.4":"drought"},
+    5: {"5.1":"well","5.2":"restaurant","5.3":"canals and basins","5.4":"rides"},
+  },
+  // Fill guided answers: model: { qid: {type:'single'|'keywords'|'cloze', answer:'', keywords:[], blanks:[] } }
+  fill: {
+    1: {
+      "1.5": {type:"single", answer:"were"},
+      "1.6": {type:"single", answer:"at"},
+      "1.7": {type:"keywords", keywords:["nile","river","flooded","every","year","it","brought","rich","soil"]}
+    },
+    2: {
+      "2.5": {type:"single", answer:"on"},
+      "2.6": {type:"single", answer:"didn't"},
+      "2.7": {type:"keywords", keywords:["ancient","egyptians","faced","floods","droughts","sandstorms"]}
+    },
+    3: {
+      "3.5": {type:"single", answer:"in"},
+      "3.6": {type:"single", answer:"didn't"},
+      "3.7": {type:"keywords", keywords:["is","it","safe","to","go","outside","during","a","sandstorm"]}
+    },
+    4: {
+      "4.5": {type:"single", answer:"on"},
+      "4.6": {type:"single", answer:"built"},
+      "4.7": {type:"keywords", keywords:["wildfires","spread","quickly","in","dry","forests"]}
+    },
+    5: {
+      "5.5": {type:"single", answer:"at"},
+      "5.6": {type:"single", answer:"do"},
+      "5.7": {type:"keywords", keywords:["a","drought","means","there","is","no","rain","for","a","long","time"]}
+    },
+    6: {
+      "6.1": {type:"cloze", blanks:["community","supermarket","square","restaurant","have fun"]},
+      "6.2": {type:"single", answer:"in"},
+      "6.3": {type:"single", answer:"did"},
+      "6.4": {type:"keywords", keywords:["the","streets","flooded","after","the","heavy","rain"]}
+    },
+    7: {
+      "7.1": {type:"cloze", blanks:["cottages","field","square","animals","meeting"]},
+      "7.2": {type:"single", answer:"in"},
+      "7.3": {type:"single", answer:"went"},
+      "7.4": {type:"keywords", keywords:["a","thunderstorm","can","be","very","loud","and","scary"]}
+    },
+    8: {
+      "8.1": {type:"cloze", blanks:["canals","floodwater","irrigation","sandstorm","bricks"]},
+      "8.2": {type:"single", answer:"didn't eat"},
+      "8.3": {type:"single", answer:"on"},
+      "8.4": {type:"keywords", keywords:["farmers","keep","animals","in","the","barns"]}
+    },
+    9: {
+      "9.1": {type:"cloze", blanks:["home","well","live","safe"]},
+      "9.2": {type:"single", answer:"in"},
+      "9.3": {type:"single", answer:"were"},
+      "9.4": {type:"keywords", keywords:["can","you","help","me","with","this","project"]}
+    },
+    10: {
+      "10.1": {type:"cloze", blanks:["thunderstorm","flood","wildfire","scary","safely"]},
+      "10.2": {type:"single", answer:"didn't want"},
+      "10.3": {type:"single", answer:"at"},
+      "10.4": {type:"keywords", keywords:["i","will","visit","my","grandmother","on","sunday"]}
+    }
+  }
+};
+
+/* Timer logic */
+let timerStarted = false;
+let remaining = 90 * 60; // seconds
+let tInterval = null;
+
+const timeLeftEl = document.getElementById('timeLeft');
+const startTimer = ()=>{
+  if(timerStarted) return;
+  timerStarted = true;
+  tInterval = setInterval(()=>{
+    remaining--;
+    if(remaining <= 0){
+      remaining = 0;
+      clearInterval(tInterval);
+      autoFinish();
+    }
+    const m = Math.floor(remaining/60).toString().padStart(2,"0");
+    const s = (remaining%60).toString().padStart(2,"0");
+    timeLeftEl.textContent = `${m}:${s}`;
+  },1000);
+};
+const autoFinish = ()=> document.getElementById('finishBtn').click();
+
+/* Require name before interactions */
+const nameInput = document.getElementById('studentName');
+const app = document.getElementById('app');
+const splash = document.getElementById('splash');
+const preCount = document.getElementById('preCount');
+
+/* Splash countdown then show app */
+let preSec = 3;
+const preTimer = setInterval(()=>{
+  preCount.textContent = preSec;
+  preSec--;
+  if(preSec < 0){
+    clearInterval(preTimer);
+    splash.style.display="none";
+    app.style.display="block";
+  }
+},1000);
+
+/* Start timer when first answer chosen AND name filled */
+const guardInteract = (ev)=>{
+  if(!nameInput.value.trim()){
+    alert("Please type your name at the top to start the exam.");
+    ev.preventDefault();
+    nameInput.focus();
+    return false;
+  }
+  startTimer();
+  return true;
+};
+
+document.querySelectorAll('input[type=radio]').forEach(r=>{
+  r.addEventListener('change', guardInteract);
+});
+document.querySelectorAll('input[type=text], textarea').forEach(i=>{
+  i.addEventListener('input', guardInteract, {once:true});
+});
+
+/* Finish + marking */
+const finishSplash = document.getElementById('finishSplash');
+const resultTabs = document.getElementById('resultTabs');
+const resultPanels = document.getElementById('resultPanels');
+const finishBtn = document.getElementById('finishBtn');
+
+finishBtn.addEventListener('click', ()=>{
+  if(!nameInput.value.trim()){
+    alert("Please type your name before finishing.");
+    nameInput.focus();
+    return;
+  }
+  clearInterval(tInterval);
+
+  // Evaluate
+  const report = evaluateAll();
+
+  // Highlight choices on quiz
+  applyHighlighting(report);
+
+  // Show 5s finish splash then results
+  finishSplash.style.display = "flex";
+  setTimeout(()=>{
+    finishSplash.style.display = "none";
+    renderResults(report);
+    document.getElementById('results').style.display = "block";
+    window.scrollTo({top:0, behavior:"smooth"});
+  }, 5000);
+});
+
+/* Evaluation */
+function evaluateAll(){
+  const wrongDetails = []; // for WhatsApp
+  const perModel = {}; // model -> {correct, total, items:[...]}
+  let totalCorrect = 0, totalSum = 0;
+
+  // Iterate MCQs
+  for(const model in keys.mcq){
+    for(const qid in keys.mcq[model]){
+      const name = `m${model}q${qid.split(".")[1]}`;
+      const correct = keys.mcq[model][qid];
+      const selected = document.querySelector(`input[name="${name}"]:checked`);
+      const val = selected ? selected.value : null;
+      const isCorrect = (val && norm(val) === norm(correct));
+      totalSum++;
+      if(!(perModel[model])) perModel[model] = {correct:0, total:0, items:[]};
+      perModel[model].total++;
+
+      if(isCorrect) perModel[model].correct++;
+      else wrongDetails.push(`[Model ${model}] Q${qid}: Your answer: ${val||"—"} | Correct: ${correct}`);
+
+      perModel[model].items.push({
+        type:"mcq", qid, selected: val, correct, pass: isCorrect
+      });
+      if(isCorrect) totalCorrect++;
+    }
+  }
+
+  // Iterate fills
+  for(const model in keys.fill){
+    for(const qid in keys.fill[model]){
+      const spec = keys.fill[model][qid];
+      let val = "";
+      // Determine input element(s)
+      if(spec.type === "cloze"){
+        // gather related inputs: identify IDs pattern by model
+        const blanks = spec.blanks;
+        const blkVals = [];
+        // Map by model and block index
+        const [m] = qid.split(".");
+        // find all inputs in this model's card by known IDs
+        // We pre-named them consistently per model
+        blanks.forEach((_, idx)=>{
+          const cid = `m${model}b${idx+1}`;
+          const el = document.getElementById(cid);
+          blkVals.push(el ? el.value : "");
+        });
+        val = blkVals;
+      }else{
+        const id = `m${model}q${qid.split(".")[1]}`;
+        const el = document.getElementById(id);
+        val = el ? el.value : "";
+      }
+
+      let pass=false;
+      let correctShow="";
+      if(spec.type === "single"){
+        correctShow = spec.answer;
+        pass = norm(val) === norm(spec.answer);
+      }else if(spec.type === "keywords"){
+        correctShow = "(guided keywords matched)";
+        const res = keywordScore(val, spec.keywords);
+        pass = res.pass;
+      }else if(spec.type === "cloze"){
+        correctShow = spec.blanks.join(", ");
+        const vals = Array.isArray(val)? val : [];
+        const expected = spec.blanks;
+        // Require >= 50% matches across all blanks (position-insensitive)
+        let hit = 0;
+        expected.forEach(exp=>{
+          if(includesAny(vals.join(" "), [exp])) hit++;
+        });
+        pass = (hit >= Math.ceil(expected.length/2));
+      }
+
+      if(!(perModel[model])) perModel[model] = {correct:0, total:0, items:[]};
+      perModel[model].total++;
+      if(pass) perModel[model].correct++;
+      else {
+        const yourAns = (Array.isArray(val)? val.join(" | ") : (val||"—"));
+        wrongDetails.push(`[Model ${model}] Q${qid}: Your answer: ${yourAns} | Correct: ${correctShow}`);
+      }
+      perModel[model].items.push({
+        type: spec.type, qid, value: val, correct: correctShow, pass
+      });
+
+      totalSum++;
+      if(pass) totalCorrect++;
+    }
+  }
+
+  return {
+    name: nameInput.value.trim(),
+    perModel,
+    totalCorrect,
+    totalSum,
+    wrongDetails
+  };
+}
+
+/* Apply highlighting for MCQs only (visual feedback in quiz view) */
+function applyHighlighting(report){
+  for(const model in report.perModel){
+    report.perModel[model].items.forEach(it=>{
+      if(it.type !== "mcq") return;
+      const qIndex = it.qid.split(".")[1];
+      const name = `m${model}q${qIndex}`;
+      const options = document.querySelectorAll(`input[name="${name}"]`);
+      options.forEach(opt=>{
+        const parent = opt.closest('.option');
+        parent.classList.remove('correct-choice','wrong-choice');
+        const val = opt.value;
+        if(norm(val) === norm(it.correct)){
+          parent.classList.add('correct-choice');
+        }
+        if(opt.checked && norm(val) !== norm(it.correct)){
+          parent.classList.add('wrong-choice');
+        }
+      });
+    });
+  }
+}
+
+/* Render results with separate pages per model */
+function renderResults(report){
+  resultTabs.innerHTML = "";
+  resultPanels.innerHTML = "";
+
+  const models = Object.keys(report.perModel).sort((a,b)=> Number(a)-Number(b));
+  models.forEach((m, idx)=>{
+    const tab = document.createElement('button');
+    tab.className = "result-tab";
+    tab.textContent = `Model ${m} Result`;
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.result-panel').forEach(p=> p.style.display="none");
+      document.getElementById(`panel-${m}`).style.display="block";
+    });
+    resultTabs.appendChild(tab);
+
+    const panel = document.createElement('div');
+    panel.className = "result-panel";
+    panel.id = `panel-${m}`;
+
+    const sc = report.perModel[m];
+    const percent = Math.round((sc.correct / sc.total) * 100);
+
+    const scoreCard = document.createElement('div');
+    scoreCard.className = "score-card";
+    scoreCard.innerHTML = `
+      <div class="score-line"><strong>Student:</strong> ${escapeHtml(report.name)}</div>
+      <div class="score-line"><strong>Model ${m} Score:</strong> ${sc.correct} / ${sc.total} (${percent}%)</div>
+      <div class="feedback">${feedbackText(percent)}</div>
+    `;
+    panel.appendChild(scoreCard);
+
+    // Show items with correctness and provide correct answers card under wrong answers
+    sc.items.forEach(it=>{
+      const wrap = document.createElement('div');
+      wrap.className = `key-card ${it.pass? 'correct':'wrong'}`;
+      const typeLabel = it.type === 'mcq' ? 'MCQ' : (it.type === 'cloze' ? 'Text blanks' : 'Fill');
+      const yourAns = it.type==='mcq' ? (it.selected||'—') : (Array.isArray(it.value)? it.value.join(' | ') : (it.value||'—'));
+      wrap.innerHTML = `
+        <div class="answer-line"><strong>Question:</strong> ${it.qid}</div>
+        <div class="answer-line"><strong>Type:</strong> ${typeLabel}</div>
+        <div class="answer-line"><strong>Your answer:</strong> ${escapeHtml(yourAns)}</div>
+        <div class="answer-line"><strong>Status:</strong> ${it.pass? 'Correct ✅':'Wrong ❌'}</div>
+      `;
+      panel.appendChild(wrap);
+
+      if(!it.pass){
+        const correctCard = document.createElement('div');
+        correctCard.className = "key-card";
+        correctCard.style.borderLeftColor = "#17c964";
+        correctCard.innerHTML = `<div class="answer-line"><strong>Correct answer:</strong> ${escapeHtml(it.correct)}</div>`;
+        panel.appendChild(correctCard);
+      }
+    });
+
+    // WhatsApp button for this model with detailed wrong answers
+    const waBtn = document.createElement('button');
+    waBtn.className = "whatsapp";
+    waBtn.textContent = "📩 Send Your Result via WhatsApp";
+    waBtn.addEventListener('click', ()=>{
+      const name = report.name || "Student";
+      // Prepare full summary across ALL models as requested
+      const totalMsg = `Hello, I’m ${name}. My score is ${report.totalCorrect}/${report.totalSum},and a detailed report off all the wrong answers.\n`+
+        (report.wrongDetails.length? report.wrongDetails.join("\n") : "No wrong answers. 🌟 Excellent!");
+      const url = `https://wa.me/201500073600?text=${encode(totalMsg)}`;
+      window.open(url, '_blank');
+    });
+    panel.appendChild(waBtn);
+
+    resultPanels.appendChild(panel);
+    // Default show first panel
+    if(idx===0) panel.style.display="block";
+  });
+}
+
+/* Feedback text */
+function feedbackText(percent){
+  if(percent === 100) return "🌟 Excellent!";
+  if(percent >= 75) return "👍 Good job!";
+  if(percent < 50) return "💪 Keep practicing!";
+  // Between 50 and 74
+  return "Nice effort!";
+}
+
+/* Escape HTML for outputs */
+function escapeHtml(s){
+  return (s||"").toString()
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;");
+}
+
+/* End-of-file: smooth UX improvements (optional) */
+</script>
+</body>
+</html>
+```
